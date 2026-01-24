@@ -1,14 +1,20 @@
 {
-  "name": "blc-softsale-optimized",
-  "version": "2.0.0",
+  "name": "blc-softsale-site",
+  "version": "1.0.0",
   "main": "server.js",
+  "type": "commonjs",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node server.js"
   },
   "dependencies": {
-    "express": "^4.18.2",
-    "body-parser": "^1.20.2",
+    "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
-    "node-fetch": "^3.3.2"
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "node-fetch": "^3.3.2",
+    "xss": "^1.0.15"
   }
 }

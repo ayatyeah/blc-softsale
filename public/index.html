@@ -1,510 +1,283 @@
 <!DOCTYPE html>
 <html lang="ru" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BLC SOFTSALE - Комплексные решения</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Open+Sans+Condensed:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <script type="importmap">{"imports": {"three": "https://unpkg.com/three@0.158.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.158.0/examples/jsm/"}}</script>
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: { primary: '#3b15ff', deep: '#050505' },
-                    fontFamily: { sans: ['"Open Sans"', 'sans-serif'], condensed: ['"Open Sans Condensed"', 'sans-serif'] },
-                    animation: { 'loop-scroll': 'loop-scroll 25s linear infinite' },
-                    keyframes: { 'loop-scroll': { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-100%)' } } }
-                }
-            }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLC SOFTSALE</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Open+Sans+Condensed:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { primary: '#3b15ff', deep: '#050505' },
+          fontFamily: { sans: ['"Open Sans"', 'sans-serif'], condensed: ['"Open Sans Condensed"', 'sans-serif'] }
         }
-    </script>
-    <style>
-        body { margin: 0; background: #050505; color: white; font-family: 'Open Sans', sans-serif; overflow-x: hidden; }
-        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-        .glass-card { background: rgba(20, 20, 25, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); transition: 0.3s; }
-        .glass-card:hover { border-color: #3b15ff; transform: translateY(-5px); box-shadow: 0 10px 30px rgba(59, 21, 255, 0.15); }
-        .nav-link:hover { color: #3b15ff; }
-        .mega-menu { 
-            position: absolute; 
-            top: 100%; 
-            left: -100px; 
-            background: rgba(10, 10, 20, 0.95); 
-            backdrop-filter: blur(15px); 
-            width: 650px; 
-            border: 1px solid rgba(255,255,255,0.1); 
-            border-radius: 12px; 
-            overflow: hidden;
-            z-index: 100; 
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            margin-top: 10px;
-        }
-        .btn-blue { background-color: #3b15ff; color: white; }
-        .btn-blue:hover { background-color: #2a0ed1; }
-        .btn-outline { background: transparent; border: 1px solid #3b15ff; color: white; }
-        .btn-outline:hover { background: #3b15ff; }
-        #mobile-menu { transition: transform 0.3s ease-in-out; }
-        .menu-open { transform: translateX(0) !important; }
-        .menu-closed { transform: translateX(100%); }
-        .vendor-item:hover { background: rgba(255,255,255,0.1); color: #3b15ff; }
-    </style>
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
-<body>
-    <canvas id="bg-canvas"></canvas>
-    
-    <header class="fixed w-full top-0 z-50 border-b border-white/5 bg-deep/90 backdrop-blur-md h-[80px]">
-        <div class="container mx-auto px-6 h-full flex justify-between items-center">
-            <a href="#" onclick="window.scrollTo(0,0)" class="text-xl md:text-2xl font-bold tracking-widest uppercase font-condensed flex items-center gap-2 text-white z-50">BLC SOFTSALE</a>
-            
-            <nav class="hidden lg:flex items-center space-x-8 text-xs font-bold uppercase tracking-widest text-gray-400">
-                <a href="#hero" class="nav-link py-2">Главная</a>
-                
-                <div class="relative h-full flex items-center" id="vendors-container">
-                    <button onclick="toggleMegaMenu()" class="nav-link py-2 flex items-center gap-1 focus:outline-none">
-                        Вендоры <i class="fa-solid fa-chevron-down text-[10px] transition-transform" id="vendor-arrow"></i>
-                    </button>
-                    
-                    <div id="mega-menu-dropdown" class="mega-menu hidden flex-row">
-                        <div class="w-5/12 bg-black/40 py-4 border-r border-white/10 flex flex-col">
-                            <a href="#vendor-autodesk" onmouseover="updateNavDetails('Autodesk')" class="vendor-item px-6 py-3 text-gray-300 transition flex items-center justify-between group cursor-pointer">Autodesk <i class="fa-solid fa-chevron-right text-[8px] opacity-0 group-hover:opacity-100"></i></a>
-                            <a href="#vendor-adobe" onmouseover="updateNavDetails('Adobe')" class="vendor-item px-6 py-3 text-gray-300 transition flex items-center justify-between group cursor-pointer">Adobe <i class="fa-solid fa-chevron-right text-[8px] opacity-0 group-hover:opacity-100"></i></a>
-                            <a href="#vendor-microsoft" onmouseover="updateNavDetails('Microsoft')" class="vendor-item px-6 py-3 text-gray-300 transition flex items-center justify-between group cursor-pointer">Microsoft <i class="fa-solid fa-chevron-right text-[8px] opacity-0 group-hover:opacity-100"></i></a>
-                            <a href="#vendor-chaos" onmouseover="updateNavDetails('Chaos')" class="vendor-item px-6 py-3 text-gray-300 transition flex items-center justify-between group cursor-pointer">Chaos <i class="fa-solid fa-chevron-right text-[8px] opacity-0 group-hover:opacity-100"></i></a>
-                            <a href="#vendor-kaspersky" onmouseover="updateNavDetails('Kaspersky')" class="vendor-item px-6 py-3 text-gray-300 transition flex items-center justify-between group cursor-pointer">Kaspersky <i class="fa-solid fa-chevron-right text-[8px] opacity-0 group-hover:opacity-100"></i></a>
-                            <a href="#vendor-ptc" onmouseover="updateNavDetails('PTC')" class="vendor-item px-6 py-3 text-gray-300 transition flex items-center justify-between group cursor-pointer">PTC <i class="fa-solid fa-chevron-right text-[8px] opacity-0 group-hover:opacity-100"></i></a>
-                        </div>
-                        
-                        <div class="w-7/12 p-6 flex flex-col justify-center bg-gradient-to-br from-[#0a0a15] to-[#151530]">
-                            <h4 id="navVendorTitle" class="text-2xl font-bold text-white mb-4 font-condensed">Каталог решений</h4>
-                            <p id="navVendorDesc" class="text-xs text-gray-400 leading-relaxed min-h-[80px]">Наведите на вендора из списка слева, чтобы увидеть подробную информацию о решениях и продуктах.</p>
-                            <div class="mt-6 pt-6 border-t border-white/10 flex justify-between items-center">
-                                <span class="text-[10px] text-primary uppercase font-bold tracking-widest">Официальный партнер</span>
-                                <i class="fa-solid fa-arrow-right text-gray-600 text-xs"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <a href="#training" class="nav-link py-2">Обучение</a>
-                <a href="#cases" class="nav-link py-2">Кейсы</a>
-                <a href="#contacts" class="nav-link py-2">Контакты</a>
-            </nav>
+<body class="bg-[#050505] text-white font-sans antialiased overflow-x-hidden selection:bg-primary selection:text-white">
+  <canvas id="bg-canvas"></canvas>
 
-            <div class="flex items-center gap-4">
-                <button onclick="openModal('quote')" class="hidden md:block btn-blue px-6 py-2 rounded-full text-xs font-bold uppercase transition">Запросить КП</button>
-                <button id="menu-btn" class="lg:hidden text-white text-2xl z-50 focus:outline-none"><i class="fa-solid fa-bars"></i></button>
+  <header class="fixed w-full top-0 border-b border-white/5 bg-deep/80 backdrop-blur-md h-[80px] z-[50]">
+    <div class="container mx-auto px-6 h-full flex justify-between items-center">
+      <a href="#hero" class="flex items-center">
+        <img src="logo.png" alt="BLC SOFTSALE" class="h-10 md:h-12 w-auto object-contain">
+      </a>
+
+      <nav class="hidden lg:flex items-center space-x-8 text-xs font-bold uppercase tracking-widest text-gray-400">
+        <a href="#hero" class="hover:text-primary transition">Главная</a>
+
+        <div class="relative h-full flex items-center group">
+          <button id="vendors-btn" class="hover:text-primary transition py-4 flex items-center gap-1">
+            Каталог решений <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div id="mega-menu" class="hidden absolute top-[60px] left-[-200px] bg-[#0a0a15]/95 backdrop-blur-xl border border-white/10 w-[900px] rounded-xl shadow-2xl overflow-hidden p-0 flex-row z-50">
+            <div class="w-1/3 bg-black/40 p-6 border-r border-white/5">
+              <h4 class="text-white font-condensed text-xl mb-4" id="mega-title">Вендоры</h4>
+              <p class="text-xs text-gray-400 leading-relaxed" id="mega-desc">Наведите на вендора из списка, чтобы увидеть подробности.</p>
             </div>
+            <div class="w-2/3 p-6 columns-2 gap-8" id="mega-menu-list"></div>
+          </div>
         </div>
-    </header>
 
-    <div id="mobile-menu" class="fixed inset-0 bg-black z-40 flex flex-col items-center justify-center space-y-8 menu-closed lg:hidden">
-        <a href="#hero" class="text-2xl font-bold uppercase tracking-widest text-white mobile-link">Главная</a>
-        <div class="w-full text-center">
-            <button onclick="document.getElementById('mobile-dropdown').classList.toggle('hidden'); document.getElementById('mobile-dropdown').classList.toggle('flex')" class="text-2xl font-bold uppercase tracking-widest text-white mb-4 flex items-center justify-center gap-2">Вендоры <i class="fa-solid fa-chevron-down text-sm"></i></button>
-            <div id="mobile-dropdown" class="hidden flex-col space-y-4 bg-white/5 py-4">
-                <a href="#vendor-autodesk" class="text-gray-300 uppercase mobile-link">Autodesk</a>
-                <a href="#vendor-adobe" class="text-gray-300 uppercase mobile-link">Adobe</a>
-                <a href="#vendor-microsoft" class="text-gray-300 uppercase mobile-link">Microsoft</a>
-            </div>
-        </div>
-        <a href="#training" class="text-2xl font-bold uppercase tracking-widest text-white mobile-link">Обучение</a>
-        <a href="#cases" class="text-2xl font-bold uppercase tracking-widest text-white mobile-link">Кейсы</a>
-        <a href="#contacts" class="text-2xl font-bold uppercase tracking-widest text-white mobile-link">Контакты</a>
-        <button onclick="openModal('quote'); document.getElementById('menu-btn').click()" class="btn-blue px-8 py-3 rounded-full text-sm font-bold uppercase mt-8">Запросить КП</button>
+        <a href="#training" class="hover:text-primary transition">Обучение</a>
+        <a href="#contacts" class="hover:text-primary transition">Контакты</a>
+      </nav>
+
+      <div class="flex items-center gap-4">
+        <button id="menu-btn" class="lg:hidden text-white text-2xl z-50"><i class="fa-solid fa-bars"></i></button>
+      </div>
     </div>
+  </header>
 
-    <main class="flex flex-col w-full">
-        <section id="hero" class="min-h-screen flex flex-col justify-center pt-24 md:pt-20 relative">
-            <div class="container mx-auto px-4 text-center z-10">
-                <div class="inline-block py-1 px-3 mb-6 rounded-full border border-white/20 bg-white/5 backdrop-blur-md text-[10px] md:text-xs font-bold uppercase tracking-widest text-gray-400">Gold Partner Autodesk • Kazakhstan</div>
-                <h1 class="text-4xl md:text-7xl font-light leading-tight mb-8 font-condensed text-white">Комплексная поставка софта <br> <span class="font-bold">и консалтинг</span></h1>
-                <p class="text-base md:text-xl text-gray-400 mb-12 max-w-2xl mx-auto font-light px-4">Оптимизируем ваши затраты на IT-инфраструктуру и лицензирование.</p>
-                <div class="flex flex-col md:flex-row gap-4 justify-center items-center mb-12 md:mb-20 px-4">
-                    <button onclick="openModal('quote')" class="w-full md:w-64 btn-blue font-bold py-4 px-8 rounded-full transition-all flex items-center justify-center gap-2 uppercase tracking-wide"><i class="fa-solid fa-file-invoice"></i> Запросить КП</button>
-                    <button onclick="openModal('consult')" class="w-full md:w-64 bg-transparent border border-white text-white hover:bg-white/10 font-bold py-4 px-8 rounded-full transition-all flex items-center justify-center gap-2 uppercase tracking-wide"><i class="fa-solid fa-headset"></i> Консультация</button>
-                    <button onclick="openModal('renew')" class="w-full md:w-64 bg-[#A3A3C2] text-deep hover:bg-[#b0b0cf] font-bold py-4 px-8 rounded-full transition-all flex items-center justify-center gap-2 uppercase tracking-wide"><i class="fa-solid fa-rotate"></i> Продление</button>
-                </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 py-10 mx-4 border-t border-white/10 bg-black/20 backdrop-blur-sm rounded-lg">
-                    <div><span class="text-2xl md:text-4xl font-bold text-white font-condensed">10+</span><p class="text-[9px] md:text-[10px] uppercase mt-2 tracking-widest text-gray-500">Лет на рынке</p></div>
-                    <div><span class="text-2xl md:text-4xl font-bold text-white font-condensed">500+</span><p class="text-[9px] md:text-[10px] uppercase mt-2 tracking-widest text-gray-500">Клиентов</p></div>
-                    <div><span class="text-2xl md:text-4xl font-bold text-white font-condensed">GOLD</span><p class="text-[9px] md:text-[10px] uppercase mt-2 tracking-widest text-gray-500">Partner Autodesk</p></div>
-                    <div><span class="text-2xl md:text-4xl font-bold text-white font-condensed">24/7</span><p class="text-[9px] md:text-[10px] uppercase mt-2 tracking-widest text-gray-500">Поддержка</p></div>
-                </div>
-            </div>
-            <div class="w-full overflow-hidden py-8 md:py-12 opacity-60 mt-8 border-y border-white/5 bg-black/40 flex">
-                <div class="flex animate-loop-scroll space-x-12 md:space-x-20 whitespace-nowrap px-4 md:px-10">
-                    <span class="text-xl md:text-3xl font-bold text-gray-500 uppercase">Autodesk</span>
-                    <span class="text-xl md:text-3xl font-bold text-gray-500 uppercase">Siemens</span>
-                    <span class="text-xl md:text-3xl font-bold text-gray-500 uppercase">BI Group</span>
-                    <span class="text-xl md:text-3xl font-bold text-gray-500 uppercase">EBRD</span>
-                    <span class="text-xl md:text-3xl font-bold text-gray-500 uppercase">Adobe</span>
-                    <span class="text-xl md:text-3xl font-bold text-gray-500 uppercase">Microsoft</span>
-                    <span class="text-xl md:text-3xl font-bold text-gray-500 uppercase">Autodesk</span>
-                    <span class="text-xl md:text-3xl font-bold text-gray-500 uppercase">Siemens</span>
-                </div>
-            </div>
-        </section>
-
-        <section id="catalog" class="py-20 bg-deep/50">
-            <div class="container mx-auto px-4">
-                <h2 class="text-3xl md:text-4xl font-bold mb-10 font-condensed text-white text-center md:text-left">КАТАЛОГ РЕШЕНИЙ</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div id="vendor-autodesk" class="glass-card p-8 rounded-xl scroll-mt-24">
-                        <div class="h-12 w-12 mb-4 bg-black text-white rounded flex items-center justify-center font-bold text-xl">A</div>
-                        <h3 class="text-xl font-bold mb-2">Autodesk</h3>
-                        <p class="text-sm text-gray-400 mb-6">AutoCAD, Revit, 3ds Max, Civil 3D.</p>
-                        <div class="flex gap-3">
-                            <button onclick="openModal('quote', 'Autodesk')" class="flex-1 btn-blue py-3 rounded font-bold text-sm uppercase">Запросить</button>
-                            <button onclick="togglePopover(event, 'Autodesk')" class="flex-1 btn-outline py-3 rounded font-bold text-sm uppercase">Подробнее</button>
-                        </div>
-                    </div>
-                    <div id="vendor-adobe" class="glass-card p-8 rounded-xl scroll-mt-24">
-                        <div class="h-12 w-12 mb-4 bg-[#FF0000] text-white rounded flex items-center justify-center font-bold text-xl">Ad</div>
-                        <h3 class="text-xl font-bold mb-2">Adobe</h3>
-                        <p class="text-sm text-gray-400 mb-6">Creative Cloud, Photoshop, Illustrator.</p>
-                        <div class="flex gap-3">
-                            <button onclick="openModal('quote', 'Adobe')" class="flex-1 btn-blue py-3 rounded font-bold text-sm uppercase">Запросить</button>
-                            <button onclick="togglePopover(event, 'Adobe')" class="flex-1 btn-outline py-3 rounded font-bold text-sm uppercase">Подробнее</button>
-                        </div>
-                    </div>
-                    <div id="vendor-microsoft" class="glass-card p-8 rounded-xl scroll-mt-24">
-                        <div class="h-12 w-12 mb-4 bg-[#00A4EF] text-white rounded flex items-center justify-center font-bold text-xl">Ms</div>
-                        <h3 class="text-xl font-bold mb-2">Microsoft</h3>
-                        <p class="text-sm text-gray-400 mb-6">Windows, Office 365, Azure.</p>
-                        <div class="flex gap-3">
-                            <button onclick="openModal('quote', 'Microsoft')" class="flex-1 btn-blue py-3 rounded font-bold text-sm uppercase">Запросить</button>
-                            <button onclick="togglePopover(event, 'Microsoft')" class="flex-1 btn-outline py-3 rounded font-bold text-sm uppercase">Подробнее</button>
-                        </div>
-                    </div>
-                    <div id="vendor-chaos" class="glass-card p-8 rounded-xl scroll-mt-24">
-                        <div class="h-12 w-12 mb-4 bg-orange-500 text-white rounded flex items-center justify-center font-bold text-xl">Ch</div>
-                        <h3 class="text-xl font-bold mb-2">Chaos</h3>
-                        <p class="text-sm text-gray-400 mb-6">V-Ray, Enscape, визуализация.</p>
-                        <div class="flex gap-3">
-                            <button onclick="openModal('quote', 'Chaos')" class="flex-1 btn-blue py-3 rounded font-bold text-sm uppercase">Запросить</button>
-                            <button onclick="togglePopover(event, 'Chaos')" class="flex-1 btn-outline py-3 rounded font-bold text-sm uppercase">Подробнее</button>
-                        </div>
-                    </div>
-                    <div id="vendor-kaspersky" class="glass-card p-8 rounded-xl scroll-mt-24">
-                        <div class="h-12 w-12 mb-4 bg-[#006D55] text-white rounded flex items-center justify-center font-bold text-xl">K</div>
-                        <h3 class="text-xl font-bold mb-2">Kaspersky</h3>
-                        <p class="text-sm text-gray-400 mb-6">Кибербезопасность.</p>
-                        <div class="flex gap-3">
-                            <button onclick="openModal('quote', 'Kaspersky')" class="flex-1 btn-blue py-3 rounded font-bold text-sm uppercase">Запросить</button>
-                            <button onclick="togglePopover(event, 'Kaspersky')" class="flex-1 btn-outline py-3 rounded font-bold text-sm uppercase">Подробнее</button>
-                        </div>
-                    </div>
-                    <div id="vendor-ptc" class="glass-card p-8 rounded-xl scroll-mt-24">
-                        <div class="h-12 w-12 mb-4 bg-green-600 text-white rounded flex items-center justify-center font-bold text-xl">P</div>
-                        <h3 class="text-xl font-bold mb-2">PTC</h3>
-                        <p class="text-sm text-gray-400 mb-6">Mathcad, Creo, IoT решения.</p>
-                        <div class="flex gap-3">
-                            <button onclick="openModal('quote', 'PTC')" class="flex-1 btn-blue py-3 rounded font-bold text-sm uppercase">Запросить</button>
-                            <button onclick="togglePopover(event, 'PTC')" class="flex-1 btn-outline py-3 rounded font-bold text-sm uppercase">Подробнее</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="training" class="py-20">
-            <div class="container mx-auto px-4 flex flex-col lg:flex-row items-center gap-16">
-                <div class="lg:w-1/2 text-center lg:text-left">
-                    <h4 class="text-sm text-gray-400 mb-2 uppercase tracking-widest">Обучение и Внедрение</h4>
-                    <h2 class="text-4xl md:text-5xl font-bold mb-6 font-condensed text-white">Центр компетенций <br>BIM Consult</h2>
-                    <p class="text-gray-300 text-base md:text-lg mb-8 leading-relaxed">Мы не просто продаем софт. Совместно с нашим партнером <strong>BIM Consult</strong> мы помогаем внедрять технологии информационного моделирования.</p>
-                    <button onclick="openModal('consult', 'Курсы')" class="w-full md:w-auto bg-[#A3A3C2] text-deep font-bold py-3 px-8 rounded hover:bg-[#b0b0cf] transition">Записаться на курс</button>
-                </div>
-                <div class="lg:w-1/2 bg-[#0a0a20]/80 border border-primary/30 p-6 md:p-8 rounded-2xl w-full">
-                    <h3 class="text-white font-bold mb-6 text-xl">Популярные курсы</h3>
-                    <div class="space-y-4">
-                        <div class="bg-white/5 p-4 rounded flex justify-between items-center hover:bg-white/10 transition"><div><div class="font-bold text-white text-sm md:text-base">BIM менеджмент</div><div class="text-[10px] md:text-xs text-gray-500">Для руководителей</div></div><span class="text-[10px] md:text-xs bg-white/10 px-2 py-1 rounded text-gray-300">40 часов</span></div>
-                        <div class="bg-white/5 p-4 rounded flex justify-between items-center hover:bg-white/10 transition"><div><div class="font-bold text-white text-sm md:text-base">Revit: Архитектура</div><div class="text-[10px] md:text-xs text-gray-500">С нуля до выпуска</div></div><span class="text-[10px] md:text-xs bg-white/10 px-2 py-1 rounded text-gray-300">Базовый</span></div>
-                        <div class="bg-white/5 p-4 rounded flex justify-between items-center hover:bg-white/10 transition"><div><div class="font-bold text-white text-sm md:text-base">Civil 3D: Генплан</div><div class="text-[10px] md:text-xs text-gray-500">Сети и поверхности</div></div><span class="text-[10px] md:text-xs bg-white/10 px-2 py-1 rounded text-gray-300">Продвинутый</span></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="cases" class="py-20 bg-deep/50">
-            <div class="container mx-auto px-4">
-                <h2 class="text-3xl md:text-4xl font-bold mb-12 font-condensed text-white text-center">РЕАЛИЗОВАННЫЕ ПРОЕКТЫ</h2>
-                <div class="glass-card rounded-xl overflow-hidden flex flex-col md:flex-row mb-16 bg-deep border-none">
-                    <div class="md:w-1/2 p-6 md:p-10 flex flex-col justify-center relative order-2 md:order-1">
-                        <span class="text-gray-500 font-bold text-xs uppercase mb-2">Реализованный кейс</span>
-                        <h3 class="text-2xl md:text-4xl font-bold mb-6 text-white">Назарбаев Университет</h3>
-                        <p class="text-gray-400 mb-8 leading-relaxed text-sm md:text-base">Внедрение программного комплекса на строительстве Научно-образовательного комплекса. Генеральный подрядчик <strong>Sembol Construction</strong>.</p>
-                        <div class="grid grid-cols-2 gap-4 mb-8">
-                            <div class="bg-white/5 p-3 rounded border border-white/10"><h5 class="font-bold text-white text-sm">Revit</h5><p class="text-[10px] text-gray-500">Моделирование</p></div>
-                            <div class="bg-white/5 p-3 rounded border border-white/10"><h5 class="font-bold text-white text-sm">BIM 360</h5><p class="text-[10px] text-gray-500">Среда данных</p></div>
-                        </div>
-                    </div>
-                    <div class="h-48 md:h-auto md:w-1/2 bg-[url('https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=2070')] bg-cover bg-center relative group order-1 md:order-2">
-                        <div class="absolute inset-0 bg-black/30 group-hover:bg-transparent transition duration-500"></div>
-                        <div class="absolute bottom-4 left-4 bg-white text-black px-3 py-1 rounded text-xs font-bold">Астана</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="contacts" class="py-20">
-            <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-center gap-10">
-                <div class="w-full md:w-1/2">
-                    <h2 class="text-3xl md:text-4xl font-bold mb-8 font-condensed text-white uppercase text-center md:text-left">Контакты</h2>
-                    <div class="space-y-6">
-                        <div class="flex items-center gap-4"><div class="h-10 w-10 rounded-full bg-deep border border-white/20 flex items-center justify-center text-white"><i class="fa-solid fa-location-dot"></i></div><div><h5 class="text-xs font-bold uppercase text-gray-500">Адрес</h5><p class="text-white text-sm">Казахстан, г. Алматы</p></div></div>
-                        <div class="flex items-center gap-4"><div class="h-10 w-10 rounded-full bg-deep border border-white/20 flex items-center justify-center text-white"><i class="fa-solid fa-phone"></i></div><div><h5 class="text-xs font-bold uppercase text-gray-500">Телефон</h5><p class="text-white text-sm font-bold">+7 (701) 536-06-13</p></div></div>
-                        <div class="flex items-center gap-4"><div class="h-10 w-10 rounded-full bg-deep border border-white/20 flex items-center justify-center text-white"><i class="fa-solid fa-envelope"></i></div><div><h5 class="text-xs font-bold uppercase text-gray-500">Email</h5><p class="text-white text-sm">blcsoftsale@gmail.com</p></div></div>
-                    </div>
-                </div>
-                <div class="w-full md:w-1/2 bg-white p-6 md:p-8 rounded-xl shadow-2xl">
-                    <h3 class="text-deep font-bold mb-6 text-xl">Напишите нам</h3>
-                    <form id="contactForm" class="space-y-4">
-                        <input type="text" name="name" class="w-full bg-gray-100 border border-gray-200 rounded p-3 text-deep text-sm" placeholder="Ваше Имя" required>
-                        <input type="email" name="email" class="w-full bg-gray-100 border border-gray-200 rounded p-3 text-deep text-sm" placeholder="Email" required>
-                        <input type="tel" name="phone" class="w-full bg-gray-100 border border-gray-200 rounded p-3 text-deep text-sm" placeholder="Телефон" required>
-                        <textarea name="message" rows="4" class="w-full bg-gray-100 border border-gray-200 rounded p-3 text-deep text-sm" placeholder="Сообщение"></textarea>
-                        <button type="submit" class="w-full bg-[#0a0a20] hover:bg-black text-white font-bold py-3 rounded uppercase text-xs">Отправить</button>
-                    </form>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="bg-black/90 pt-16 pb-8 border-t border-white/10 backdrop-blur-xl">
-        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 text-sm text-gray-500 text-center md:text-left">
-            <div><h4 class="text-white font-bold mb-4">BLC Softsale</h4><p>Официальный Золотой партнер Autodesk и партнер Siemens в Казахстане.</p></div>
-            <div><h4 class="text-white font-bold mb-4">Навигация</h4><ul class="space-y-2"><li><a href="#catalog" class="hover:text-primary">Каталог</a></li><li><a href="#training" class="hover:text-primary">Обучение</a></li><li><a href="#contacts" class="hover:text-primary">Контакты</a></li></ul></div>
-            <div><h4 class="text-white font-bold mb-4">Связь</h4><p>+7 (701) 536-06-13</p><p>blcsoftsale@gmail.com</p></div>
-        </div>
-        <div class="text-center text-gray-700 text-xs">© 2025 BLC Softsale</div>
-    </footer>
-
-    <div id="modalBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-lg w-full max-w-lg overflow-hidden shadow-2xl relative">
-            <div class="bg-[#0a0a20] p-6 flex justify-between items-start">
-                <div><h3 id="modalTitle" class="text-white text-xl font-bold uppercase">Заявка</h3></div>
-                <button onclick="closeModals()" class="text-gray-400 hover:text-white text-xl">×</button>
-            </div>
-            <form id="quoteForm" class="p-6 space-y-3 hidden">
-                <div class="grid grid-cols-2 gap-3">
-                    <input type="text" name="company" placeholder="Название компании" class="w-full border p-2 text-deep text-sm outline-none focus:border-primary" required>
-                    <input type="text" name="bin" placeholder="БИН" class="w-full border p-2 text-deep text-sm outline-none focus:border-primary">
-                </div>
-                <input type="text" name="contact" placeholder="Контактное лицо" class="w-full border p-2 text-deep text-sm outline-none focus:border-primary" required>
-                <div class="grid grid-cols-2 gap-3">
-                    <input type="tel" name="phone" placeholder="Телефон" class="w-full border p-2 text-deep text-sm outline-none focus:border-primary" required>
-                    <input type="email" name="email" placeholder="Email" class="w-full border p-2 text-deep text-sm outline-none focus:border-primary">
-                </div>
-                <input id="quoteProduct" name="product" type="text" placeholder="Продукт" class="w-full border p-2 text-deep text-sm outline-none focus:border-primary">
-                <textarea name="comment" rows="2" placeholder="Комментарий" class="w-full border p-2 text-deep text-sm outline-none focus:border-primary"></textarea>
-                <button type="submit" class="w-full btn-blue font-bold py-3 uppercase text-sm transition">Получить КП</button>
-            </form>
-            <form id="consultForm" class="p-6 space-y-4 hidden">
-                <p class="text-sm text-gray-500 mb-2">Оставьте номер, технический специалист свяжется с вами.</p>
-                <input type="text" name="name" placeholder="Ваше Имя" class="w-full border p-3 text-deep outline-none focus:border-primary" required>
-                <input type="tel" name="phone" placeholder="Телефон" class="w-full border p-3 text-deep outline-none focus:border-primary" required>
-                <input id="consultTopic" name="topic" type="text" placeholder="Какой вопрос вас интересует?" class="w-full border p-3 text-deep outline-none focus:border-primary">
-                <button type="submit" class="w-full btn-blue font-bold py-3 uppercase text-sm transition">Заказать звонок</button>
-            </form>
-        </div>
+  <div id="mobile-menu" class="fixed inset-0 bg-black z-[90] flex flex-col pt-24 px-6 space-y-6 transform translate-x-full transition-transform duration-300 lg:hidden overflow-y-auto pb-20">
+    <a href="#hero" class="text-xl font-bold uppercase tracking-widest text-white mobile-link">Главная</a>
+    <div>
+      <div class="text-xl font-bold uppercase tracking-widest text-white mb-2">Каталог</div>
+      <div id="mobile-vendor-list" class="pl-2 border-l-2 border-primary/50 space-y-1"></div>
     </div>
+    <a href="#training" class="text-xl font-bold uppercase tracking-widest text-white mobile-link">Обучение</a>
+    <a href="#contacts" class="text-xl font-bold uppercase tracking-widest text-white mobile-link">Контакты</a>
+  </div>
 
-    <div id="mini-popover" class="fixed hidden z-[60] w-72 transition-opacity duration-200">
-        <div class="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-[#1a1a2e] border-t border-l border-white/20 rotate-45"></div>
-        <div class="bg-[#1a1a2e]/95 backdrop-blur-xl border border-white/20 rounded-xl p-5 shadow-2xl relative">
-            <button onclick="closeMiniPopover()" class="absolute top-2 right-3 text-gray-500 hover:text-white transition">
-                <i class="fa-solid fa-times"></i>
+  <main>
+    <!-- HERO -->
+    <section id="hero" class="min-h-[calc(100vh-80px)] flex flex-col justify-center pt-[80px] relative">
+      <div class="container mx-auto px-4 text-center z-10">
+        <div class="inline-flex items-center gap-2 py-1 px-4 mb-6 rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-[10px] font-bold uppercase tracking-widest text-gray-400">
+          <span class="text-primary">●</span> Gold Partner Autodesk • Kazakhstan
+        </div>
+
+        <h1 class="text-4xl md:text-7xl font-light mb-6 font-condensed text-white leading-tight">
+          Комплексная поставка <br>
+          <span class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">ПО и консалтинг</span>
+        </h1>
+
+        <p class="text-base md:text-xl text-gray-400 mb-10 max-w-2xl mx-auto font-light px-4">
+          Оптимизируем ваши затраты на IT-инфраструктуру и лицензирование. Экспертный подход к BIM.
+        </p>
+
+        <div class="flex flex-col md:flex-row gap-4 justify-center items-center mb-16 px-4">
+            <button id="hero-quote-btn"
+            class="w-full md:w-64 bg-primary text-white font-bold py-4 px-8 rounded-full uppercase transition hover:bg-blue-700 shadow-[0_0_20px_rgba(59,21,255,0.3)] hover:shadow-[0_0_30px_rgba(59,21,255,0.6)]">
+            Запросить КП
             </button>
-            <h4 id="popover-title" class="text-white font-bold text-lg mb-2 pr-4 font-condensed uppercase">Вендор</h4>
-            <p id="popover-desc" class="text-gray-300 text-xs leading-relaxed">Описание...</p>
+
+            <button id="hero-consult-btn"
+            class="w-full md:w-64 border border-white/30 hover:bg-white/10 text-white font-bold py-4 px-8 rounded-full uppercase transition backdrop-blur-sm">
+            Консультация
+            </button>
+
+
+          <a href="#catalog" class="w-full md:w-64 bg-white text-black hover:bg-gray-200 font-bold py-4 px-8 rounded-full uppercase transition flex justify-center items-center gap-2">
+            Выбрать продукт <i class="fa-solid fa-arrow-down"></i>
+          </a>
         </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 py-8 bg-black/40 backdrop-blur-md rounded-2xl mx-4 border border-white/5">
+          <div><span class="text-3xl font-bold text-white font-condensed">2019</span><p class="text-[9px] uppercase tracking-widest text-gray-500">Год основания</p></div>
+          <div><span class="text-3xl font-bold text-white font-condensed">500+</span><p class="text-[9px] uppercase tracking-widest text-gray-500">Клиентов</p></div>
+          <div><span class="text-3xl font-bold text-white font-condensed text-primary">GOLD</span><p class="text-[9px] uppercase tracking-widest text-gray-500">Partner Autodesk</p></div>
+          <div><span class="text-3xl font-bold text-white font-condensed">24/7</span><p class="text-[9px] uppercase tracking-widest text-gray-500">Поддержка</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOG -->
+    <section id="catalog" class="py-24 relative z-10">
+      <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#050505] to-[#050505] -z-10"></div>
+      <div class="container mx-auto px-4">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+          <div>
+            <h2 class="text-4xl font-bold font-condensed text-white mb-2">КАТАЛОГ РЕШЕНИЙ</h2>
+            <p class="text-gray-400 text-sm">Все необходимые лицензии в одном месте</p>
+          </div>
+
+          <div class="relative w-full md:w-auto">
+            <input id="search-input" type="text" placeholder="Поиск продукта (Revit, NX...)" class="w-full md:w-64 bg-white/5 border border-white/10 rounded-full py-3 px-6 text-white text-sm outline-none focus:border-primary focus:bg-white/10 transition">
+            <i class="fa-solid fa-search absolute right-5 top-3.5 text-gray-500"></i>
+          </div>
+        </div>
+
+        <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- TRAINING -->
+    <section id="training" class="py-20 bg-[#08080c] relative z-10">
+      <div class="container mx-auto px-4 flex flex-col lg:flex-row items-center gap-16">
+        <div class="lg:w-1/2">
+          <span class="text-primary font-bold uppercase text-xs mb-2 block tracking-widest">Обучение и Внедрение</span>
+          <h2 class="text-5xl font-bold mb-6 font-condensed text-white">Центр компетенций <br>BIM Consult</h2>
+          <p class="text-gray-300 text-lg mb-8 leading-relaxed font-light">
+            Мы не просто продаем софт. Совместно с <strong>BIM Consult</strong> мы помогаем внедрять технологии информационного моделирования на реальных проектах.
+          </p>
+
+          <div class="flex gap-10 mb-8 border-t border-white/10 pt-6">
+            <div><span class="text-3xl font-bold text-white font-condensed">1150+</span><p class="text-xs text-gray-500 uppercase mt-1">Учеников</p></div>
+            <div><span class="text-3xl font-bold text-white font-condensed">30+</span><p class="text-xs text-gray-500 uppercase mt-1">Компаний</p></div>
+          </div>
+
+          <a href="https://bimconsult.kz" target="_blank" class="inline-block border border-white text-white font-bold py-3 px-8 rounded hover:bg-white hover:text-black transition uppercase text-sm">
+            Перейти на сайт обучения
+          </a>
+        </div>
+
+        <div class="lg:w-1/2 w-full space-y-4">
+          <div class="bg-white/5 p-6 rounded-xl border border-white/5 flex justify-between items-center hover:bg-white/10 transition cursor-pointer group">
+            <div><h4 class="font-bold text-white group-hover:text-primary transition">BIM менеджмент</h4><p class="text-xs text-gray-500">Для руководителей</p></div>
+            <span class="text-xs border border-white/20 px-3 py-1 rounded text-white">40 ч.</span>
+          </div>
+
+          <div class="bg-white/5 p-6 rounded-xl border border-white/5 flex justify-between items-center hover:bg-white/10 transition cursor-pointer group">
+            <div><h4 class="font-bold text-white group-hover:text-primary transition">Revit: Архитектура</h4><p class="text-xs text-gray-500">Базовый курс</p></div>
+            <span class="text-xs border border-white/20 px-3 py-1 rounded text-white">32 ч.</span>
+          </div>
+
+          <div class="bg-white/5 p-6 rounded-xl border border-white/5 flex justify-between items-center hover:bg-white/10 transition cursor-pointer group">
+            <div><h4 class="font-bold text-white group-hover:text-primary transition">Civil 3D: Генплан</h4><p class="text-xs text-gray-500">Продвинутый</p></div>
+            <span class="text-xs border border-white/20 px-3 py-1 rounded text-white">24 ч.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section id="contacts" class="pt-24 pb-12 bg-[#050505] border-t border-white/5 relative z-10">
+      <div class="container mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-16">
+        <div>
+          <h2 class="text-3xl font-bold font-condensed text-white mb-8 uppercase">Контакты</h2>
+          <div class="space-y-8">
+            <div class="flex gap-6">
+              <div class="h-12 w-12 bg-white/5 rounded-full flex items-center justify-center text-primary text-xl border border-white/10"><i class="fa-solid fa-location-dot"></i></div>
+              <div><h5 class="text-xs font-bold uppercase text-gray-500 mb-1">Адрес</h5><p class="text-white text-lg">Казахстан, г. Алматы</p></div>
+            </div>
+
+            <div class="flex gap-6">
+              <div class="h-12 w-12 bg-white/5 rounded-full flex items-center justify-center text-primary text-xl border border-white/10"><i class="fa-solid fa-phone"></i></div>
+              <div><h5 class="text-xs font-bold uppercase text-gray-500 mb-1">Телефон</h5><p class="text-white font-bold text-lg">+7 (701) 536-06-13</p></div>
+            </div>
+
+            <div class="flex gap-6">
+              <div class="h-12 w-12 bg-white/5 rounded-full flex items-center justify-center text-primary text-xl border border-white/10"><i class="fa-solid fa-envelope"></i></div>
+              <div><h5 class="text-xs font-bold uppercase text-gray-500 mb-1">Email</h5><p class="text-white text-lg">blcsoftsale@gmail.com</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-8 shadow-2xl">
+          <h3 class="text-black font-bold text-2xl mb-6 font-condensed">Напишите нам</h3>
+          <form id="contactForm" class="space-y-4">
+            <input type="text" name="name" class="w-full bg-gray-100 p-4 rounded text-black text-sm outline-none focus:ring-2 focus:ring-primary" placeholder="Ваше Имя" required>
+            <div class="grid grid-cols-2 gap-4">
+              <input type="email" name="email" class="w-full bg-gray-100 p-4 rounded text-black text-sm outline-none focus:ring-2 focus:ring-primary" placeholder="Email" required>
+              <input type="tel" name="phone" class="w-full bg-gray-100 p-4 rounded text-black text-sm outline-none focus:ring-2 focus:ring-primary" placeholder="Телефон" required>
+            </div>
+            <textarea name="message" rows="4" class="w-full bg-gray-100 p-4 rounded text-black text-sm outline-none focus:ring-2 focus:ring-primary" placeholder="Сообщение"></textarea>
+            <button type="submit" class="w-full bg-black text-white font-bold py-4 rounded uppercase text-xs hover:bg-primary transition shadow-lg">Отправить</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="container mx-auto px-4 mt-20 pt-8 border-t border-white/5 text-center text-xs text-gray-600 flex flex-col md:flex-row justify-between">
+        <p>&copy; 2025 BLC Softsale. Все права защищены.</p>
+        <div class="flex gap-4 mt-4 md:mt-0 justify-center">
+          <a href="#" class="hover:text-white transition">Политика конфиденциальности</a>
+          <a href="#" class="hover:text-white transition">Публичная оферта</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[999] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg overflow-hidden relative shadow-2xl animate-fade-in mx-4">
+      <div class="bg-[#0a0a20] p-6 flex justify-between items-center border-b border-white/10">
+        <h3 id="modalTitle" class="text-white font-bold uppercase font-condensed text-xl">Заявка</h3>
+        <button id="closeModalBtn" class="text-gray-400 hover:text-white text-2xl transition">&times;</button>
+      </div>
+
+      <form id="quoteForm" class="p-8 space-y-4 m-form hidden">
+        <div class="grid grid-cols-2 gap-4">
+          <input type="text" name="company" placeholder="Компания" class="f-in" required>
+          <input type="text" name="bin" placeholder="БИН" class="f-in">
+        </div>
+
+        <input type="text" name="contact" placeholder="Контактное лицо" class="f-in" required>
+
+        <div class="grid grid-cols-2 gap-4">
+          <input type="tel" name="phone" placeholder="Телефон" class="f-in" required>
+          <input type="email" name="email" placeholder="Email" class="f-in">
+        </div>
+
+        <input id="qProd" name="product" type="text" placeholder="Интересующий продукт" class="f-in">
+        <textarea name="comment" rows="2" placeholder="Комментарий" class="f-in"></textarea>
+
+        <button type="submit" class="w-full bg-primary text-white py-4 rounded font-bold uppercase text-sm hover:bg-blue-700 transition shadow-lg">
+          Отправить запрос
+        </button>
+      </form>
+
+      <form id="consultForm" class="p-8 space-y-4 m-form hidden">
+        <p class="text-sm text-gray-500 mb-2">Оставьте данные, мы перезвоним в течение 15 минут.</p>
+        <input type="text" name="name" placeholder="Ваше Имя" class="f-in" required>
+        <input type="tel" name="phone" placeholder="Телефон" class="f-in" required>
+        <input type="text" name="topic" placeholder="Тема вопроса (необязательно)" class="f-in">
+
+        <button type="submit" class="w-full bg-primary text-white py-4 rounded font-bold uppercase text-sm hover:bg-blue-700 transition shadow-lg">
+          Заказать звонок
+        </button>
+      </form>
     </div>
-    
-    <script type="module" src="js/bg.js"></script>
-    <script>
-        const vendorInfo = {
-            'Autodesk': 'Мировой лидер в области технологий проектирования. Решения для архитектуры, проектирования, строительства и медиа. Ключевые продукты: AutoCAD, Revit, Civil 3D, 3ds Max.',
-            'Adobe': 'Ведущий производитель ПО для создания цифрового контента. Инструменты для дизайна, видео, веб и фото. Ключевые продукты: Photoshop, Illustrator, Premiere Pro.',
-            'Microsoft': 'Транснациональная компания по производству ПО. Решения для бизнеса, облачные технологии и офисные приложения. Ключевые продукты: Windows, Office 365, Azure.',
-            'Chaos': 'Лидер в области компьютерной графики. Помогает художникам создавать фотореалистичные изображения. Известны движками рендеринга V-Ray и Corona.',
-            'Kaspersky': 'Международная компания, специализирующаяся на защите от киберугроз. Комплексная защита для бизнеса любого масштаба.',
-            'PTC': 'Разработчик промышленных решений, объединяющих физический и цифровой миры. IoT, AR, CAD и PLM системы. Ключевые продукты: Creo, Windchill.'
-        };
+  </div>
 
-        function toggleMegaMenu() {
-            const menu = document.getElementById('mega-menu-dropdown');
-            const arrow = document.getElementById('vendor-arrow');
-            
-            if (menu.classList.contains('hidden')) {
-                menu.classList.remove('hidden');
-                menu.classList.add('flex');
-                arrow.style.transform = 'rotate(180deg)';
-            } else {
-                menu.classList.add('hidden');
-                menu.classList.remove('flex');
-                arrow.style.transform = 'rotate(0deg)';
-            }
-        }
+  <style>
+    .f-in { width: 100%; background: #f3f4f6; padding: 14px 16px; border-radius: 8px; font-size: 14px; outline: none; border: 1px solid transparent; transition: all 0.2s; color: #111; }
+    .f-in:focus { border-color: #3b15ff; background: #fff; box-shadow: 0 0 0 2px rgba(59,21,255,0.1); }
+    .mobile-open { transform: translateX(0) !important; }
+    @keyframes fade-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .animate-fade-in { animation: fade-in 0.2s ease-out; }
+  </style>
 
-        function updateNavDetails(vendor) {
-            const title = document.getElementById('navVendorTitle');
-            const desc = document.getElementById('navVendorDesc');
-            if(vendorInfo[vendor]) {
-                title.innerText = vendor;
-                desc.innerText = vendorInfo[vendor];
-            }
-        }
-
-        function togglePopover(event, vendorName) {
-            event.stopPropagation();
-            const popover = document.getElementById('mini-popover');
-            const title = document.getElementById('popover-title');
-            const desc = document.getElementById('popover-desc');
-            const btn = event.currentTarget;
-
-            if (!popover.classList.contains('hidden') && title.innerText === vendorName) {
-                closeMiniPopover();
-                return;
-            }
-
-            title.innerText = vendorName;
-            desc.innerText = vendorInfo[vendorName] || 'Описание отсутствует.';
-            popover.classList.remove('hidden');
-
-            const rect = btn.getBoundingClientRect();
-            const popoverRect = popover.getBoundingClientRect();
-            
-            let top = rect.bottom + 10 + window.scrollY;
-            let left = rect.left + (rect.width / 2) - (popoverRect.width / 2) + window.scrollX;
-
-            if (left < 10) left = 10;
-            if (left + popoverRect.width > window.innerWidth) {
-                left = window.innerWidth - popoverRect.width - 10;
-            }
-
-            popover.style.top = `${top}px`;
-            popover.style.left = `${left}px`;
-        }
-
-        function closeMiniPopover() {
-            document.getElementById('mini-popover').classList.add('hidden');
-        }
-
-        window.onclick = function(event) {
-            const modalBackdrop = document.getElementById('modalBackdrop');
-            const megaMenu = document.getElementById('mega-menu-dropdown');
-            const vendorsContainer = document.getElementById('vendors-container');
-            const arrow = document.getElementById('vendor-arrow');
-            const popover = document.getElementById('mini-popover');
-
-            if (event.target === modalBackdrop) closeModals();
-
-            if (!vendorsContainer.contains(event.target) && !megaMenu.classList.contains('hidden')) {
-                megaMenu.classList.add('hidden');
-                megaMenu.classList.remove('flex');
-                arrow.style.transform = 'rotate(0deg)';
-            }
-
-            if (!popover.contains(event.target) && !popover.classList.contains('hidden')) {
-                closeMiniPopover();
-            }
-        }
-
-        window.addEventListener('scroll', function() {
-            closeMiniPopover();
-        });
-
-        function openModal(type, data = '') {
-            const backdrop = document.getElementById('modalBackdrop');
-            const title = document.getElementById('modalTitle');
-            const quoteForm = document.getElementById('quoteForm');
-            const consultForm = document.getElementById('consultForm');
-            const quoteProduct = document.getElementById('quoteProduct');
-            const consultTopic = document.getElementById('consultTopic');
-
-            if(!backdrop) return;
-            backdrop.classList.remove('hidden');
-            quoteForm.classList.add('hidden');
-            consultForm.classList.add('hidden');
-
-            if (type === 'quote') {
-                title.innerText = 'ЗАПРОСИТЬ КП';
-                quoteForm.classList.remove('hidden');
-                if(quoteProduct) { quoteProduct.value = data; quoteProduct.placeholder = 'Продукт'; }
-            } 
-            else if (type === 'consult') {
-                title.innerText = 'КОНСУЛЬТАЦИЯ';
-                consultForm.classList.remove('hidden');
-                if(consultTopic) consultTopic.value = data ? `Интересует: ${data}` : '';
-            } 
-            else if (type === 'renew') {
-                title.innerText = 'ПРОДЛЕНИЕ ЛИЦЕНЗИЙ';
-                quoteForm.classList.remove('hidden');
-                if(quoteProduct) { quoteProduct.value = ''; quoteProduct.placeholder = 'Укажите продукт для продления'; }
-            }
-        }
-
-        function closeModals() {
-            document.getElementById('modalBackdrop').classList.add('hidden');
-        }
-
-        document.getElementById('quoteForm')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const data = Object.fromEntries(new FormData(e.target).entries());
-            try {
-                await fetch('/api/quote', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(data)
-                });
-                alert('Заявка принята');
-                closeModals();
-                e.target.reset();
-            } catch (err) { alert('Ошибка сети'); console.error(err); }
-        });
-
-        document.getElementById('consultForm')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const data = Object.fromEntries(new FormData(e.target).entries());
-            try {
-                await fetch('/api/consult', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(data)
-                });
-                alert('Заявка принята');
-                closeModals();
-                e.target.reset();
-            } catch (err) { alert('Ошибка сети'); }
-        });
-
-        document.getElementById('contactForm')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const data = Object.fromEntries(new FormData(e.target).entries());
-            try {
-                await fetch('/api/contact', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(data)
-                });
-                alert('Сообщение отправлено');
-                e.target.reset();
-            } catch (err) { alert('Ошибка сети'); }
-        });
-
-        const menuBtn = document.getElementById('menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        menuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('menu-open');
-            mobileMenu.classList.toggle('menu-closed');
-        });
-        document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => {
-             mobileMenu.classList.add('menu-closed'); mobileMenu.classList.remove('menu-open');
-        }));
-    </script>
+  <script type="module" src="js/vendor-data.js"></script>
+  <script type="module" src="js/bg.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
